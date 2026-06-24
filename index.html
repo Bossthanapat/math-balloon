@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ป๊อปลูกโป่งคณิต - เกมคณิตศาสตร์สนุกๆ</title>
+<meta name="description" content="ป๊อปลูกโป่งคณิต เกมคณิตศาสตร์ภาษาไทยสำหรับเด็ก ฝึกบวก ลบ คูณ หาร แบบสนุกสนาน">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky-1:#7CC0FF; --sky-2:#6FD1F4; --sky-3:#9EFBF5;
+  --panel:#ffffff; --panel-soft:#eefbff;
+  --ink:#2b3a55; --ink-soft:#5b6b8c;
+  --good:#3ecf8e; --bad:#ef6f6f;
+  --b-red:#FF6B6B; --b-yellow:#FFD93D; --b-green:#6BCB77; --b-purple:#9D7BFF; --b-orange:#FFA552; --b-blue:#4FB6F0;
+  --r-card:26px; --r-btn:18px;
+  --shadow: 0 10px 30px rgba(20,50,90,0.18);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  min-height:100vh;
+  font-family:'Sarabun',sans-serif;
+  color:var(--ink);
+  background:linear-gradient(160deg,var(--sky-1) 0%,var(--sky-2) 55%,var(--sky-3) 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+.cloud{
+  position:fixed; pointer-events:none; opacity:.55; filter:blur(.5px);
+  animation:drift 60s linear infinite;
+}
+.cloud svg{width:100%;height:100%;display:block;}
+@keyframes drift{ from{transform:translateX(-10vw);} to{transform:translateX(110vw);} }
+
+/* ---------- layout shells ---------- */
+.screen{ width:100%; min-height:100vh; display:none; flex-direction:column; align-items:center; padding:18px 16px 40px; position:relative; z-index:2;}
+.screen.active{display:flex;}
+
+/* ---------- title ---------- */
+.title-wrap{ text-align:center; margin:18px 0 10px; }
+.title-wrap h1{
+  font-family:'Baloo 2',cursive; font-weight:800;
+  font-size:clamp(2rem,6vw,3.4rem);
+  color:#fff; margin:0; line-height:1.05;
+  text-shadow: 0 3px 0 #3E8BC6, 0 6px 14px rgba(20,60,110,.35);
+  letter-spacing:.5px;
+}
+.title-wrap .balloon-emoji{display:inline-block; transform:translateY(4px);}
+.subtitle{ color:#eafcff; font-weight:600; margin-top:2px; text-shadow:0 2px 6px rgba(0,40,80,.25); font-size:.95rem;}
+
+/* ---------- card ---------- */
+.card{
+  width:100%; max-width:480px;
+  background:var(--panel);
+  border-radius:var(--r-card);
+  box-shadow:var(--shadow);
+  padding:20px;
+  margin-top:14px;
+}
+.card + .card{ margin-top:16px; }
+.card h2{
+  font-family:'Baloo 2',cursive; font-size:1.05rem; font-weight:700;
+  color:var(--ink); margin:0 0 12px; text-align:center;
+}
+
+/* ---------- mode buttons (home) ---------- */
+.mode-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.mode-btn{
+  border:none; border-radius:var(--r-btn); padding:14px 4px; cursor:pointer;
+  font-family:'Baloo 2',cursive; font-weight:700; font-size:1.4rem;
+  background:var(--panel-soft); color:#3E8BC6;
+  border:3px solid #cfeefc;
+  transition:transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
+}
+.mode-btn .mode-label{ display:block; font-family:'Sarabun',sans-serif; font-size:.65rem; font-weight:600; margin-top:2px;}
+.mode-btn:hover{ transform:translateY(-2px); box-shadow:0 6px 14px rgba(60,140,200,.25); }
+.mode-btn.active{ background:#908CD9; border-color:#908CD9; color:#fff; box-shadow:0 6px 14px rgba(120,100,220,.35);}
+
+.highscore-bar{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  background:var(--panel-soft); border-radius:14px; padding:10px 14px; margin-top:14px;
+  color:#A2529A; font-weight:700; font-size:.95rem;
+}
+
+.play-btn{
+  width:100%; margin-top:14px; border:none; border-radius:22px; padding:18px;
+  font-family:'Baloo 2',cursive; font-weight:800; font-size:1.6rem; letter-spacing:1px;
+  background:linear-gradient(180deg,#FFD93D,#FFB23D); color:#7a4a00;
+  box-shadow:0 8px 0 #d98f1f, 0 14px 24px rgba(180,120,20,.35);
+  cursor:pointer; transition:transform .12s ease, box-shadow .12s ease;
+}
+.play-btn:active{ transform:translateY(6px); box-shadow:0 2px 0 #d98f1f, 0 6px 12px rgba(180,120,20,.3); }
+
+.toggle-row{ display:flex; gap:10px; margin-top:14px; }
+.toggle-btn{
+  flex:1; border:3px solid #cfeefc; background:var(--panel-soft); color:#3E8BC6;
+  border-radius:var(--r-btn); padding:10px; font-weight:700; cursor:pointer; font-size:.95rem;
+  display:flex; align-items:center; justify-content:center; gap:6px; transition:all .15s ease;
+}
+.toggle-btn.active{ background:#9C70BD; border-color:#9C70BD; color:#fff; }
+
+.options-toggle{
+  width:100%; margin-top:14px; border:none; border-radius:var(--r-btn);
+  background:var(--panel-soft); color:#3E8BC6; font-weight:700; padding:12px;
+  cursor:pointer; font-size:.95rem; border:3px solid #cfeefc;
+}
+.options-toggle.open{ background:#3E8BC6; color:#fff; border-color:#3E8BC6;}
+
+.options-panel{ display:none; margin-top:10px; }
+.options-panel.open{ display:block; }
+
+.chip-row{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.chip{
+  border:2.5px solid #cfeefc; background:#fff; color:#3E8BC6;
+  border-radius:14px; padding:9px 12px; font-weight:700; font-size:.85rem; cursor:pointer;
+  flex:1 1 auto; text-align:center; min-width:64px; transition:all .15s ease;
+}
+.chip.active{ background:#908CD9; border-color:#908CD9; color:#fff; }
+.chip.sticky{ background:#fff; }
+.chip.sticky.active{ background:#3E8BC6; border-color:#3E8BC6; }
+
+.info-text{ font-size:.92rem; line-height:1.7; color:var(--ink-soft); }
+.info-text a{ color:#A2529A; font-weight:700; text-decoration:underline; cursor:pointer; }
+
+.footer-links{
+  margin-top:22px; display:flex; gap:18px; align-items:center; justify-content:center;
+  color:#fff; font-weight:600; font-size:.85rem;
+}
+.footer-links a, .footer-links button{
+  color:#fff; text-decoration:none; cursor:pointer; background:none; border:none;
+  font-size:.85rem; font-family:inherit; font-weight:600; display:flex; align-items:center; gap:6px;
+  opacity:.92;
+}
+.footer-links a:hover, .footer-links button:hover{ opacity:1; text-decoration:underline; }
+.share-row{ width:100%; max-width:480px; margin-top:14px; }
+.share-box{
+  display:flex; gap:8px; background:var(--panel-soft); border-radius:14px; padding:10px; align-items:center;
+}
+.share-box input{
+  flex:1; border:none; background:transparent; font-family:monospace; font-size:.8rem; color:var(--ink);
+  outline:none; min-width:0;
+}
+.share-box button{
+  border:none; border-radius:10px; padding:8px 12px; background:#3E8BC6; color:#fff; font-weight:700;
+  cursor:pointer; font-size:.8rem; white-space:nowrap;
+}
+.share-hint{ text-align:center; color:#eafcff; font-size:.78rem; margin-top:6px; opacity:.9;}
+
+/* ---------- game screen ---------- */
+#gameScreen{ padding-top:10px; }
+.game-top{
+  width:100%; max-width:900px; display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:10px;
+}
+.home-btn{
+  border:none; border-radius:14px; background:rgba(255,255,255,.9); color:#3E8BC6; font-weight:700;
+  padding:10px 16px; cursor:pointer; font-size:.9rem; box-shadow:0 4px 10px rgba(0,40,80,.15);
+}
+.score-pill{
+  background:rgba(255,255,255,.9); border-radius:14px; padding:10px 16px; font-weight:700; color:#A2529A;
+  box-shadow:0 4px 10px rgba(0,40,80,.15); font-size:.9rem;
+}
+.game-mid{
+  width:100%; max-width:900px; display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:14px; flex-wrap:wrap; gap:10px;
+}
+.hearts{ font-size:1.3rem; letter-spacing:2px; }
+.heart{ color:#DC7774; }
+.heart.lost{ color:rgba(255,255,255,.35); }
+.mute-btn{ background:none; border:none; font-size:1.4rem; cursor:pointer; color:#fff; }
+.question-box{
+  background:#908CD9; color:#fff; border-radius:18px; padding:12px 26px;
+  font-family:'Baloo 2',cursive; font-weight:700; font-size:1.7rem;
+  box-shadow:0 6px 16px rgba(40,30,100,.25); border:3px solid #3E8BC6;
+}
+
+.balloon-field{
+  position:relative; width:100%; max-width:900px;
+  height:min(58vh,520px);
+}
+.balloon{
+  position:absolute;
+  width:18%; max-width:130px; aspect-ratio:0.82/1;
+  cursor:pointer;
+  transition:opacity .35s ease, transform .35s ease;
+}
+.balloon svg{ width:100%; height:100%; display:block; filter:drop-shadow(0 8px 10px rgba(20,40,80,.25)); }
+.balloon .ans-text{
+  position:absolute; left:0; right:0; top:34%;
+  text-align:center; font-family:'Baloo 2',cursive; font-weight:800; font-size:clamp(1.2rem,3.4vw,1.9rem);
+  color:#EEFBFF; text-shadow:0 2px 0 #A9A9A9, 0 3px 6px rgba(0,0,0,.25);
+  pointer-events:none; user-select:none;
+}
+.balloon.popped{ opacity:0; transform:scale(1.35); }
+.balloon.wrong{ opacity:0; transform:translateY(40px) scale(.6); }
+.balloon.bob{ animation:bob 3.6s ease-in-out infinite; }
+@keyframes bob{
+  0%,100%{ transform:translateY(0) rotate(-2deg); }
+  50%{ transform:translateY(-14px) rotate(2deg); }
+}
+
+@media (max-width:680px){
+  .balloon-field{ height:60vh; }
+  .balloon{ width:26%; }
+  .mode-grid{ gap:8px; }
+  .mode-btn{ font-size:1.15rem; padding:12px 2px;}
+}
+
+/* ---------- modal ---------- */
+.modal-backdrop{
+  position:fixed; inset:0; background:rgba(20,30,60,.55); display:none;
+  align-items:center; justify-content:center; z-index:50; padding:18px;
+}
+.modal-backdrop.open{ display:flex; }
+.modal-box{
+  background:#fff; border-radius:24px; max-width:420px; width:100%;
+  padding:26px 24px; box-shadow:0 20px 50px rgba(0,0,0,.3); position:relative;
+  max-height:90vh; overflow-y:auto;
+}
+.modal-close{
+  position:absolute; top:14px; right:16px; border:none; background:none; font-size:1.4rem;
+  cursor:pointer; color:#A2529A; font-weight:700;
+}
+.modal-box h2{ font-family:'Baloo 2',cursive; color:#A2529A; margin:0 0 12px; font-size:1.3rem; text-align:center; }
+.modal-box p{ font-size:.92rem; line-height:1.6; color:var(--ink-soft); margin:0 0 14px; }
+.modal-box .emoji-big{ font-size:3rem; text-align:center; display:block; margin-bottom:6px;}
+.form-field{ margin-bottom:12px; }
+.form-field input, .form-field textarea{
+  width:100%; border:2px solid #e3eefc; border-radius:12px; padding:11px 13px;
+  font-family:'Sarabun',sans-serif; font-size:.92rem; outline:none; resize:vertical;
+}
+.form-field input:focus, .form-field textarea:focus{ border-color:#908CD9; }
+.modal-actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:6px; }
+.btn-secondary{
+  border:none; background:#eefbff; color:#3E8BC6; border-radius:12px; padding:11px 18px;
+  font-weight:700; cursor:pointer; font-size:.9rem;
+}
+.btn-primary{
+  border:none; background:#908CD9; color:#fff; border-radius:12px; padding:11px 20px;
+  font-weight:700; cursor:pointer; font-size:.9rem;
+}
+.btn-primary:disabled{ opacity:.6; cursor:not-allowed; }
+.form-msg{ font-size:.85rem; font-weight:600; margin-top:8px; text-align:center; min-height:1.2em; }
+.form-msg.err{ color:var(--bad); }
+.form-msg.ok{ color:var(--good); }
+
+.visually-hidden{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+button:focus-visible, .chip:focus-visible, .mode-btn:focus-visible, a:focus-visible{
+  outline:3px solid #FFD93D; outline-offset:2px;
+}
+@media (prefers-reduced-motion: reduce){
+  .balloon.bob{ animation:none; }
+  .cloud{ animation:none; }
+}
+</style>
+</head>
+<body>
+
+<div class="cloud" style="top:8%;left:-10vw;width:160px;height:70px;animation-duration:70s;">
+  <svg viewBox="0 0 200 90"><ellipse cx="60" cy="55" rx="55" ry="30" fill="#fff"/><ellipse cx="120" cy="40" rx="45" ry="35" fill="#fff"/><ellipse cx="155" cy="58" rx="35" ry="22" fill="#fff"/></svg>
+</div>
+<div class="cloud" style="top:18%;left:-15vw;width:120px;height:55px;animation-duration:95s;animation-delay:-30s;">
+  <svg viewBox="0 0 200 90"><ellipse cx="60" cy="55" rx="55" ry="30" fill="#fff"/><ellipse cx="120" cy="40" rx="45" ry="35" fill="#fff"/></svg>
+</div>
+
+<!-- ============ HOME SCREEN ============ -->
+<section id="homeScreen" class="screen active" aria-label="หน้าหลัก">
+  <div class="title-wrap">
+    <h1>ป๊อปลูกโป่ง<span class="balloon-emoji">🎈</span>คณิต</h1>
+    <p class="subtitle">เกมคณิตศาสตร์สนุกๆ ฝึกสมองทุกวัน</p>
+  </div>
+
+  <div class="card">
+    <h2>เลือกโหมดเกม</h2>
+    <div class="mode-grid" role="group" aria-label="เลือกโหมดเกม">
+      <button class="mode-btn active" data-mode="multiply" aria-pressed="true">×<span class="mode-label">คูณ</span></button>
+      <button class="mode-btn" data-mode="divide" aria-pressed="false">÷<span class="mode-label">หาร</span></button>
+      <button class="mode-btn" data-mode="add" aria-pressed="false">+<span class="mode-label">บวก</span></button>
+      <button class="mode-btn" data-mode="subtract" aria-pressed="false">−<span class="mode-label">ลบ</span></button>
+    </div>
+
+    <div class="highscore-bar">
+      🏆 <span id="highscoreText">คะแนนสูงสุด: 0 / 10</span>
+    </div>
+
+    <button class="play-btn" id="playBtn">เริ่มเล่น</button>
+
+    <div class="toggle-row" role="group" aria-label="เสียง">
+      <button class="toggle-btn active" id="audioOnBtn" aria-pressed="true">🔊 เปิดเสียง</button>
+      <button class="toggle-btn" id="audioOffBtn" aria-pressed="false">🔇 ปิดเสียง</button>
+    </div>
+
+    <button class="options-toggle" id="optionsToggleBtn" aria-expanded="false">⚙️ ตัวเลือกเกม</button>
+
+    <div class="options-panel" id="optionsPanel">
+      <p style="font-weight:700;color:var(--ink-soft);font-size:.85rem;margin:14px 0 8px;">จำนวนคำถาม</p>
+      <div class="chip-row" id="questionCountRow">
+        <button class="chip active" data-count="10">10 ข้อ</button>
+        <button class="chip" data-count="20">20 ข้อ</button>
+      </div>
+
+      <p style="font-weight:700;color:var(--ink-soft);font-size:.85rem;margin:14px 0 8px;">ระดับความยาก</p>
+      <div class="chip-row" id="difficultyRow">
+        <button class="chip active" data-difficulty="easy">ง่าย</button>
+        <button class="chip" data-difficulty="medium">กลาง</button>
+        <button class="chip" data-difficulty="hard">ยาก</button>
+      </div>
+
+      <div id="mulDivOptions">
+        <p style="font-weight:700;color:var(--ink-soft);font-size:.85rem;margin:14px 0 8px;">ช่วงโจทย์</p>
+        <div class="chip-row">
+          <button class="chip toggle-main active" data-group="basic">สูตร 2, 5, 10</button>
+          <button class="chip toggle-main" data-group="mixed1">คละ 1-12</button>
+          <button class="chip toggle-main" data-group="mixed2">คละ 1-20 (ยาก+)</button>
+        </div>
+        <p style="font-weight:700;color:var(--ink-soft);font-size:.85rem;margin:14px 0 8px;">เลือกแม่สูตรเฉพาะ (เลือกได้หลายอัน)</p>
+        <div class="chip-row" id="specificTableRow">
+          <button class="chip sticky active" data-table="1">1×</button>
+          <button class="chip sticky" data-table="2">2×</button>
+          <button class="chip sticky" data-table="3">3×</button>
+          <button class="chip sticky" data-table="4">4×</button>
+          <button class="chip sticky" data-table="5">5×</button>
+          <button class="chip sticky" data-table="6">6×</button>
+        </div>
+        <div class="chip-row">
+          <button class="chip sticky" data-table="7">7×</button>
+          <button class="chip sticky" data-table="8">8×</button>
+          <button class="chip sticky" data-table="9">9×</button>
+          <button class="chip sticky" data-table="10">10×</button>
+          <button class="chip sticky" data-table="11">11×</button>
+          <button class="chip sticky" data-table="12">12×</button>
+        </div>
+      </div>
+
+      <div id="addSubOptions" style="display:none;">
+        <p style="font-weight:700;color:var(--ink-soft);font-size:.85rem;margin:14px 0 8px;">ช่วงตัวเลข</p>
+        <div class="chip-row">
+          <button class="chip toggle-main active" data-range="10">คละถึง 10</button>
+          <button class="chip toggle-main" data-range="20">คละถึง 20</button>
+        </div>
+        <div class="chip-row">
+          <button class="chip toggle-main" data-range="50">คละถึง 50</button>
+          <button class="chip toggle-main" data-range="100">คละถึง 100</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📖 วิธีเล่น</h2>
+    <p class="info-text">
+      เลือกโหมดเกม (คูณ หาร บวก หรือ ลบ) กดปุ่ม "เริ่มเล่น" แล้วเลือกลูกโป่งที่มีคำตอบถูกต้อง!
+      ปรับจำนวนคำถามและระดับความยากได้ในเมนู "ตัวเลือกเกม" หรือเลือกแม่สูตรเฉพาะเพื่อฝึกฝนเป็นพิเศษ
+      มีข้อสงสัยหรืออยากแนะนำอะไร <a id="contactLinkInfo">ติดต่อผู้พัฒนา</a> ได้เลยนะ!
+    </p>
+  </div>
+
+  <div class="share-row card" style="margin-top:16px;">
+    <h2>🔗 แชร์เกมให้เพื่อน</h2>
+    <p class="info-text" style="margin-bottom:10px;">คัดลอกลิงก์นี้ส่งให้เพื่อนเล่นได้เลย ไม่ต้องเปิดโค้ดใดๆ</p>
+    <div class="share-box">
+      <input type="text" id="shareLinkInput" readonly value="">
+      <button id="copyLinkBtn">คัดลอก</button>
+    </div>
+    <p class="share-hint" id="copyHint" style="color:var(--ink-soft);"></p>
+  </div>
+
+  <div class="footer-links">
+    <button id="contactLinkFooter">✉️ ติดต่อผู้พัฒนา</button>
+    <span style="opacity:.5;">|</span>
+    <span>ทำด้วย ❤️ เพื่อนักเรียนตัวน้อย</span>
+  </div>
+</section>
+
+<!-- ============ GAME SCREEN ============ -->
+<section id="gameScreen" class="screen" aria-label="หน้าเกม">
+  <div class="game-top">
+    <button class="home-btn" id="homeBtnGame">🏠 หน้าหลัก</button>
+    <div class="score-pill" id="scorePill">คะแนน: 0 / 10</div>
+  </div>
+  <div class="game-mid">
+    <button class="mute-btn" id="muteBtnGame" aria-label="ปิด/เปิดเสียง">🔊</button>
+    <div class="hearts" id="heartsBox" aria-label="พลังชีวิต"></div>
+    <div class="question-box" id="questionBox">10 × 10</div>
+  </div>
+  <div class="balloon-field" id="balloonField"></div>
+</section>
+
+<!-- ============ FEEDBACK MODAL ============ -->
+<div class="modal-backdrop" id="feedbackModal">
+  <div class="modal-box">
+    <span class="emoji-big" id="feedbackEmoji">🎉</span>
+    <h2 id="feedbackTitle">เก่งมาก!</h2>
+    <p id="feedbackBody" style="text-align:center;">คุณทำได้ดีมาก!</p>
+    <div class="modal-actions" style="justify-content:center;">
+      <button class="btn-secondary" id="feedbackHomeBtn">หน้าหลัก</button>
+      <button class="btn-primary" id="feedbackAgainBtn">เล่นอีกครั้ง</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CONTACT MODAL ============ -->
+<div class="modal-backdrop" id="contactModal">
+  <div class="modal-box">
+    <button class="modal-close" id="contactCloseBtn" aria-label="ปิด">✕</button>
+    <h2>✉️ ติดต่อผู้พัฒนา</h2>
+    <p>มีข้อเสนอแนะ พบปัญหา หรืออยากให้พัฒนาเพิ่ม ส่งข้อความมาได้เลยครับ</p>
+    <form id="contactForm">
+      <div class="form-field">
+        <label class="visually-hidden" for="cName">ชื่อ</label>
+        <input type="text" id="cName" name="name" placeholder="ชื่อของคุณ" required>
+      </div>
+      <div class="form-field">
+        <label class="visually-hidden" for="cEmail">อีเมล</label>
+        <input type="email" id="cEmail" name="email" placeholder="อีเมลของคุณ" required>
+      </div>
+      <div class="form-field">
+        <label class="visually-hidden" for="cMessage">ข้อความ</label>
+        <textarea id="cMessage" name="message" rows="5" maxlength="6000" placeholder="พิมพ์ข้อความที่นี่..." required></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="contactCancelBtn">ยกเลิก</button>
+        <button type="submit" class="btn-primary" id="contactSubmitBtn">ส่งข้อความ</button>
+      </div>
+      <p class="form-msg" id="contactMsg"></p>
+    </form>
+  </div>
+</div>
+
+<!-- EmailJS SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* =========================================================
+   CONFIG — แก้ส่วนนี้เพื่อตั้งค่า EmailJS ของคุณเอง
+   ========================================================= */
+const CONTACT_CONFIG = {
+  // ตั้งค่าจาก https://www.emailjs.com/  (Service / Template / Public Key)
+  serviceId: "YOUR_EMAILJS_SERVICE_ID",
+  templateId: "YOUR_EMAILJS_TEMPLATE_ID",
+  publicKey: "YOUR_EMAILJS_PUBLIC_KEY",
+  // อีเมลและชื่อผู้รับ (ผู้พัฒนา) — ใช้แสดงผลและส่งเป็นค่าปลายทางใน template
+  toName: "ธนภัทร บุญพันธ์",
+  toEmail: "thanapat.boonpun@gmail.com"
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const state = {
+  mode: "multiply",
+  questionCount: 10,
+  difficulty: "easy",
+  mulDivGroup: "basic",       // basic | mixed1 | mixed2
+  specificTables: new Set(["1","2","3","4","5","6","7","8","9","10","11","12"].filter(()=>false)).size ? null : new Set(),
+  addSubRange: "10",
+  audioOn: true,
+  score: 0,
+  health: 5,
+  maxHealth: 5,
+  questions: [],
+  qIndex: 0,
+  busy: false
+};
+// specific tables actually selected (none selected = use full basic/group range)
+state.selectedTables = new Set();
+
+const HIGH_KEY = "bpm_th_highscore_v1";
+
+/* =========================================================
+   AUDIO (WebAudio synth — no external files needed)
+   ========================================================= */
+let actx = null;
+function getCtx(){
+  if(!actx){ actx = new (window.AudioContext || window.webkitAudioContext)(); }
+  return actx;
+}
+function beep(freq, dur, type, vol, delay){
+  if(!state.audioOn) return;
+  try{
+    const ctx = getCtx();
+    const t0 = ctx.currentTime + (delay||0);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(vol||0.18, t0+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0+dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0+dur+0.02);
+  }catch(e){ /* audio unsupported, ignore */ }
+}
+function playPop(){
+  beep(880,0.09,"triangle",0.22,0);
+  beep(1320,0.12,"triangle",0.16,0.05);
+}
+function playDeflate(){
+  beep(220,0.28,"sawtooth",0.15,0);
+  beep(140,0.3,"sawtooth",0.12,0.08);
+}
+function playWin(){
+  [523,659,784,1046].forEach((f,i)=>beep(f,0.22,"triangle",0.2,i*0.12));
+}
+function playLose(){
+  [392,330,262].forEach((f,i)=>beep(f,0.3,"sine",0.18,i*0.15));
+}
+
+/* =========================================================
+   MATH QUESTION GENERATION
+   ========================================================= */
+function getRandomIntInclusive(min, max){
+  min = Math.ceil(min); max = Math.floor(max);
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+// Durstenfeld shuffle
+function shuffleArray(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function questionKey(q){ return q.a + "_" + q.op + "_" + q.b; }
+
+function tablePoolForMulDiv(){
+  // returns array of allowed "table" numbers (the multiplier/divisor base)
+  if(state.selectedTables.size > 0){
+    return Array.from(state.selectedTables).map(Number);
+  }
+  if(state.mulDivGroup === "basic") return [2,5,10];
+  if(state.mulDivGroup === "mixed1") return [1,2,3,4,5,6,7,8,9,10,11,12];
+  // mixed2: extend range up to 20 for harder difficulty variety
+  return [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20];
+}
+
+function difficultyMaxOperand(){
+  // affects the "other" operand range for mul/div, and overall span for add/sub
+  if(state.difficulty === "easy") return 12;
+  if(state.difficulty === "medium") return 15;
+  return 20; // hard
+}
+
+function genMultiplyQuestion(existingKeys){
+  const tables = tablePoolForMulDiv();
+  const maxOther = Math.max(difficultyMaxOperand(), Math.max(...tables));
+  let a, b, key, tries = 0;
+  do{
+    a = tables[getRandomIntInclusive(0, tables.length - 1)];
+    b = getRandomIntInclusive(1, maxOther);
+    key = a + "_x_" + b;
+    tries++;
+  } while(existingKeys.has(key) && tries < 60);
+  existingKeys.add(key);
+  return { a, b, op: "x", answer: a * b, text: a + " × " + b };
+}
+function genDivideQuestion(existingKeys){
+  const tables = tablePoolForMulDiv();
+  const maxOther = Math.max(difficultyMaxOperand(), Math.max(...tables));
+  let divisor, multiplier, dividend, key, tries = 0;
+  do{
+    divisor = tables[getRandomIntInclusive(0, tables.length - 1)];
+    multiplier = getRandomIntInclusive(1, maxOther);
+    dividend = divisor * multiplier;
+    key = dividend + "_div_" + divisor;
+    tries++;
+  } while(existingKeys.has(key) && tries < 60);
+  existingKeys.add(key);
+  return { a: dividend, b: divisor, op: "div", answer: multiplier, text: dividend + " ÷ " + divisor };
+}
+function rangeForAddSub(){
+  const r = parseInt(state.addSubRange, 10);
+  // difficulty nudges the ceiling up slightly for medium/hard
+  if(state.difficulty === "medium") return Math.round(r * 1.0);
+  if(state.difficulty === "hard") return Math.round(r * 1.0);
+  return r;
+}
+function genAddQuestion(existingKeys){
+  const max = rangeForAddSub();
+  let a,b,key,tries=0;
+  do{
+    a = getRandomIntInclusive(0, max);
+    b = getRandomIntInclusive(0, max - a >= 0 ? max - a : 0);
+    // ensure variety: occasionally don't cap b by remaining space when range is small
+    if(max - a < 0) b = getRandomIntInclusive(0, max);
+    key = a + "_+_" + b;
+    tries++;
+  } while(existingKeys.has(key) && tries < 60);
+  existingKeys.add(key);
+  return { a, b, op: "+", answer: a + b, text: a + " + " + b };
+}
+function genSubQuestion(existingKeys){
+  const max = rangeForAddSub();
+  let a,b,key,tries=0;
+  do{
+    a = getRandomIntInclusive(0, max);
+    b = getRandomIntInclusive(0, a);
+    key = a + "_-_" + b;
+    tries++;
+  } while(existingKeys.has(key) && tries < 60);
+  existingKeys.add(key);
+  return { a, b, op: "-", answer: a - b, text: a + " − " + b };
+}
+
+function generateQuestionSet(){
+  const existingKeys = new Set();
+  const list = [];
+  for(let i = 0; i < state.questionCount; i++){
+    let q;
+    if(state.mode === "multiply") q = genMultiplyQuestion(existingKeys);
+    else if(state.mode === "divide") q = genDivideQuestion(existingKeys);
+    else if(state.mode === "add") q = genAddQuestion(existingKeys);
+    else q = genSubQuestion(existingKeys);
+    list.push(q);
+  }
+  return list;
+}
+
+function generateWrongAnswers(correct, count){
+  const wrongs = new Set();
+  const spread = state.mode === "multiply" || state.mode === "divide"
+    ? Math.max(6, Math.ceil(correct * 0.35))
+    : Math.max(5, Math.ceil((correct||1) * 0.5));
+  let guardCount = 0;
+  while(wrongs.size < count && guardCount < 400){
+    guardCount++;
+    let candidate;
+    const roll = Math.random();
+    if(roll < 0.5){
+      const delta = getRandomIntInclusive(1, spread);
+      candidate = correct + (Math.random() < 0.5 ? delta : -delta);
+    } else if(roll < 0.75 && correct > 1){
+      // common kid mistake: off-by-small-factor style
+      candidate = correct + (getRandomIntInclusive(1,3) * (Math.random()<0.5?1:-1));
+    } else {
+      candidate = getRandomIntInclusive(Math.max(0, correct - spread*2), correct + spread*2);
+    }
+    candidate = Math.round(candidate);
+    if(candidate === correct) continue;
+    if(candidate < 0) continue;
+    wrongs.add(candidate);
+  }
+  // fallback fill if somehow short
+  let filler = correct + spread*2 + 1;
+  while(wrongs.size < count){
+    if(filler !== correct && filler >= 0) wrongs.add(filler);
+    filler++;
+  }
+  return Array.from(wrongs).slice(0, count);
+}
+
+/* =========================================================
+   BALLOON COLORS + SVG
+   ========================================================= */
+const BALLOON_COLORS = ["b-red","b-yellow","b-green","b-purple","b-orange","b-blue"];
+const BALLOON_HEX = {
+  "b-red":"#FF6B6B","b-yellow":"#FFD93D","b-green":"#6BCB77",
+  "b-purple":"#9D7BFF","b-orange":"#FFA552","b-blue":"#4FB6F0"
+};
+function balloonSVG(colorClass){
+  const hex = BALLOON_HEX[colorClass];
+  return `<svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="50" cy="52" rx="42" ry="50" fill="${hex}"/>
+    <ellipse cx="34" cy="32" rx="12" ry="16" fill="#ffffff" opacity="0.28"/>
+    <path d="M50 100 L50 112" stroke="#5b6b8c" stroke-width="2" fill="none"/>
+    <polygon points="44,100 56,100 50,112" fill="${hex}"/>
+    <line x1="50" y1="112" x2="46" y2="128" stroke="#8a93a8" stroke-width="1.5"/>
+  </svg>`;
+}
+
+/* =========================================================
+   GAME FLOW
+   ========================================================= */
+const el = (id) => document.getElementById(id);
+
+function readHighScore(){
+  const raw = localStorage_safe_get(HIGH_KEY);
+  if(!raw) return {score:0, total:10};
+  try{ return JSON.parse(raw); }catch(e){ return {score:0,total:10}; }
+}
+function writeHighScore(score, total){
+  localStorage_safe_set(HIGH_KEY, JSON.stringify({score, total}));
+}
+// Safe wrappers (artifacts environments may block localStorage; degrade gracefully)
+function localStorage_safe_get(key){
+  try{ return window.localStorage.getItem(key); }catch(e){ return null; }
+}
+function localStorage_safe_set(key, val){
+  try{ window.localStorage.setItem(key, val); }catch(e){ /* ignore */ }
+}
+
+function updateHighScoreDisplay(){
+  const hs = readHighScore();
+  el("highscoreText").textContent = `คะแนนสูงสุด: ${hs.score} / ${hs.total}`;
+}
+
+function setMode(mode){
+  state.mode = mode;
+  document.querySelectorAll(".mode-btn").forEach(b=>{
+    const active = b.dataset.mode === mode;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  el("mulDivOptions").style.display = (mode === "multiply" || mode === "divide") ? "" : "none";
+  el("addSubOptions").style.display = (mode === "add" || mode === "subtract") ? "" : "none";
+}
+
+function setQuestionCount(n){
+  state.questionCount = n;
+  document.querySelectorAll("#questionCountRow .chip").forEach(c=>{
+    c.classList.toggle("active", parseInt(c.dataset.count,10) === n);
+  });
+}
+function setDifficulty(d){
+  state.difficulty = d;
+  document.querySelectorAll("#difficultyRow .chip").forEach(c=>{
+    c.classList.toggle("active", c.dataset.difficulty === d);
+  });
+  state.maxHealth = d === "easy" ? 5 : d === "medium" ? 3 : 1;
+}
+function setMulDivGroup(group){
+  state.mulDivGroup = group;
+  document.querySelectorAll('#mulDivOptions .toggle-main').forEach(c=>{
+    c.classList.toggle("active", c.dataset.group === group);
+  });
+}
+function setAddSubRange(range){
+  state.addSubRange = range;
+  document.querySelectorAll('#addSubOptions .toggle-main').forEach(c=>{
+    c.classList.toggle("active", c.dataset.range === range);
+  });
+}
+function toggleSpecificTable(tableEl){
+  const val = tableEl.dataset.table;
+  if(state.selectedTables.has(val)){
+    state.selectedTables.delete(val);
+    tableEl.classList.remove("active");
+  } else {
+    state.selectedTables.add(val);
+    tableEl.classList.add("active");
+  }
+}
+
+function renderHearts(){
+  let html = "";
+  for(let i=0;i<state.maxHealth;i++){
+    html += `<span class="heart ${i < state.health ? "" : "lost"}">♥</span>`;
+  }
+  el("heartsBox").innerHTML = html;
+}
+
+function startGame(){
+  state.score = 0;
+  state.health = state.maxHealth;
+  state.qIndex = 0;
+  state.busy = false;
+  state.questions = generateQuestionSet();
+  el("scorePill").textContent = `คะแนน: 0 / ${state.questionCount}`;
+  renderHearts();
+  showScreen("gameScreen");
+  nextQuestion();
+}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  el(id).classList.add("active");
+}
+
+function nextQuestion(){
+  if(state.qIndex >= state.questions.length){
+    endGame();
+    return;
+  }
+  const q = state.questions[state.qIndex];
+  el("questionBox").textContent = q.text;
+  buildBalloons(q);
+}
+
+const FIELD_POSITIONS_DESKTOP = [
+  {left:"6%", top:"4%"}, {left:"6%", top:"54%"},
+  {left:"30%", top:"30%"},
+  {left:"58%", top:"4%"}, {left:"58%", top:"54%"},
+  {left:"80%", top:"30%"}
+];
+const FIELD_POSITIONS_MOBILE = [
+  {left:"4%", top:"2%"}, {left:"40%", top:"10%"},
+  {left:"4%", top:"36%"}, {left:"40%", top:"44%"},
+  {left:"4%", top:"70%"}, {left:"40%", top:"78%"}
+];
+
+function buildBalloons(q){
+  const field = el("balloonField");
+  field.innerHTML = "";
+  const wrongCount = 5;
+  const wrongs = generateWrongAnswers(q.answer, wrongCount);
+  const answers = shuffleArray([q.answer, ...wrongs]);
+  const colors = shuffleArray(BALLOON_COLORS.slice());
+  const positions = window.innerWidth < 700 ? FIELD_POSITIONS_MOBILE : FIELD_POSITIONS_DESKTOP;
+
+  answers.forEach((ans, i)=>{
+    const wrap = document.createElement("div");
+    wrap.className = "balloon bob";
+    wrap.style.left = positions[i].left;
+    wrap.style.top = positions[i].top;
+    wrap.style.animationDelay = (i*0.3)+"s";
+    wrap.dataset.answer = ans;
+    wrap.dataset.correct = (ans === q.answer) ? "1" : "0";
+    wrap.innerHTML = balloonSVG(colors[i]) + `<div class="ans-text">${ans}</div>`;
+    wrap.addEventListener("click", onBalloonClick);
+    field.appendChild(wrap);
+  });
+}
+
+function onBalloonClick(e){
+  if(state.busy) return;
+  const wrap = e.currentTarget;
+  const isCorrect = wrap.dataset.correct === "1";
+  state.busy = true;
+
+  if(isCorrect){
+    playPop();
+    wrap.classList.add("popped");
+    state.score++;
+    el("scorePill").textContent = `คะแนน: ${state.score} / ${state.questionCount}`;
+    setTimeout(()=>{
+      // hide remaining balloons for this round, then advance
+      document.querySelectorAll("#balloonField .balloon").forEach(b=>b.removeEventListener("click", onBalloonClick));
+      state.qIndex++;
+      state.busy = false;
+      nextQuestion();
+    }, 380);
+  } else {
+    playDeflate();
+    wrap.classList.add("wrong");
+    wrap.removeEventListener("click", onBalloonClick);
+    state.health--;
+    renderHearts();
+    setTimeout(()=>{
+      state.busy = false;
+      if(state.health <= 0){
+        document.querySelectorAll("#balloonField .balloon").forEach(b=>b.removeEventListener("click", onBalloonClick));
+        endGame();
+      }
+    }, 420);
+  }
+}
+
+function endGame(){
+  const hs = readHighScore();
+  let isNewHigh = false;
+  // compare proportionally if totals differ
+  const currentRatio = state.score / state.questionCount;
+  const highRatio = hs.total ? hs.score / hs.total : 0;
+  if(currentRatio > highRatio || (currentRatio === highRatio && state.score > hs.score)){
+    writeHighScore(state.score, state.questionCount);
+    isNewHigh = true;
+  }
+  updateHighScoreDisplay();
+
+  let emoji, title, body;
+  if(isNewHigh && state.score > 0){
+    emoji = "🏆"; title = "คะแนนสูงสุดใหม่!";
+    body = `เยี่ยมไปเลย! คุณทำได้ ${state.score} / ${state.questionCount} คะแนน ทำลายสถิติเดิมสำเร็จ!`;
+    playWin();
+  } else if(state.score >= Math.ceil(state.questionCount * 0.4)){
+    emoji = "🎉"; title = "เก่งมาก!";
+    body = `คุณทำได้ ${state.score} / ${state.questionCount} คะแนน ฝึกฝนต่อไปนะ!`;
+    playWin();
+  } else {
+    emoji = "💪"; title = "ครั้งหน้าทำได้ดีกว่านี้แน่นอน!";
+    body = `คุณทำได้ ${state.score} / ${state.questionCount} คะแนน ลองใหม่อีกครั้งนะ สู้ๆ!`;
+    playLose();
+  }
+  el("feedbackEmoji").textContent = emoji;
+  el("feedbackTitle").textContent = title;
+  el("feedbackBody").textContent = body;
+  el("feedbackModal").classList.add("open");
+}
+
+/* =========================================================
+   SHARE LINK (encode current options into the URL)
+   ========================================================= */
+function buildShareLink(){
+  const params = new URLSearchParams();
+  params.set("mode", state.mode);
+  params.set("count", state.questionCount);
+  params.set("diff", state.difficulty);
+  if(state.mode === "multiply" || state.mode === "divide"){
+    params.set("group", state.mulDivGroup);
+    if(state.selectedTables.size) params.set("tables", Array.from(state.selectedTables).join(","));
+  } else {
+    params.set("range", state.addSubRange);
+  }
+  const url = new URL(window.location.href);
+  url.search = params.toString();
+  url.hash = "";
+  return url.toString();
+}
+function refreshShareLink(){
+  el("shareLinkInput").value = buildShareLink();
+}
+function applyLinkParams(){
+  const params = new URLSearchParams(window.location.search);
+  if(!params.toString()) return;
+  const mode = params.get("mode");
+  if(mode && ["multiply","divide","add","subtract"].includes(mode)) setMode(mode);
+  const count = parseInt(params.get("count"),10);
+  if(count === 10 || count === 20) setQuestionCount(count);
+  const diff = params.get("diff");
+  if(diff && ["easy","medium","hard"].includes(diff)) setDifficulty(diff);
+  const group = params.get("group");
+  if(group && ["basic","mixed1","mixed2"].includes(group)) setMulDivGroup(group);
+  const range = params.get("range");
+  if(range && ["10","20","50","100"].includes(range)) setAddSubRange(range);
+  const tables = params.get("tables");
+  if(tables){
+    tables.split(",").forEach(t=>{
+      const chip = document.querySelector(`#specificTableRow .chip[data-table="${t}"]`);
+      if(chip){ state.selectedTables.add(t); chip.classList.add("active"); }
+    });
+  }
+}
+
+/* =========================================================
+   EMAILJS CONTACT FORM
+   ========================================================= */
+function initEmailJS(){
+  if(window.emailjs && CONTACT_CONFIG.publicKey && CONTACT_CONFIG.publicKey !== "YOUR_EMAILJS_PUBLIC_KEY"){
+    try{ window.emailjs.init({ publicKey: CONTACT_CONFIG.publicKey }); }catch(e){}
+  }
+}
+function openContactModal(){ el("contactModal").classList.add("open"); el("contactMsg").textContent=""; el("contactMsg").className="form-msg"; }
+function closeContactModal(){ el("contactModal").classList.remove("open"); }
+
+function handleContactSubmit(e){
+  e.preventDefault();
+  const msgEl = el("contactMsg");
+  const btn = el("contactSubmitBtn");
+  const configured = CONTACT_CONFIG.serviceId !== "YOUR_EMAILJS_SERVICE_ID" &&
+                      CONTACT_CONFIG.templateId !== "YOUR_EMAILJS_TEMPLATE_ID" &&
+                      CONTACT_CONFIG.publicKey !== "YOUR_EMAILJS_PUBLIC_KEY";
+
+  if(!configured){
+    msgEl.textContent = "ยังไม่ได้ตั้งค่า EmailJS — กรุณาใส่ Service ID / Template ID / Public Key ในโค้ด (CONTACT_CONFIG)";
+    msgEl.className = "form-msg err";
+    return;
+  }
+
+  btn.disabled = true;
+  msgEl.textContent = "กำลังส่ง...";
+  msgEl.className = "form-msg";
+
+  const params = {
+    from_name: el("cName").value,
+    from_email: el("cEmail").value,
+    message: el("cMessage").value,
+    to_name: CONTACT_CONFIG.toName,
+    to_email: CONTACT_CONFIG.toEmail
+  };
+
+  window.emailjs.send(CONTACT_CONFIG.serviceId, CONTACT_CONFIG.templateId, params)
+    .then(()=>{
+      msgEl.textContent = "ส่งข้อความสำเร็จ! ขอบคุณที่ติดต่อมานะครับ 🎈";
+      msgEl.className = "form-msg ok";
+      el("contactForm").reset();
+      btn.disabled = false;
+    })
+    .catch((err)=>{
+      msgEl.textContent = "ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะครับ";
+      msgEl.className = "form-msg err";
+      btn.disabled = false;
+      console.error(err);
+    });
+}
+
+/* =========================================================
+   EVENT WIRING
+   ========================================================= */
+function wireEvents(){
+  document.querySelectorAll(".mode-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{ setMode(btn.dataset.mode); refreshShareLink(); });
+  });
+  document.querySelectorAll("#questionCountRow .chip").forEach(chip=>{
+    chip.addEventListener("click", ()=>{ setQuestionCount(parseInt(chip.dataset.count,10)); refreshShareLink(); });
+  });
+  document.querySelectorAll("#difficultyRow .chip").forEach(chip=>{
+    chip.addEventListener("click", ()=>{ setDifficulty(chip.dataset.difficulty); refreshShareLink(); });
+  });
+  document.querySelectorAll('#mulDivOptions .toggle-main').forEach(chip=>{
+    chip.addEventListener("click", ()=>{ setMulDivGroup(chip.dataset.group); refreshShareLink(); });
+  });
+  document.querySelectorAll('#addSubOptions .toggle-main').forEach(chip=>{
+    chip.addEventListener("click", ()=>{ setAddSubRange(chip.dataset.range); refreshShareLink(); });
+  });
+  document.querySelectorAll('#specificTableRow .chip').forEach(chip=>{
+    chip.addEventListener("click", ()=>{ toggleSpecificTable(chip); refreshShareLink(); });
+  });
+
+  el("audioOnBtn").addEventListener("click", ()=>{
+    state.audioOn = true;
+    el("audioOnBtn").classList.add("active"); el("audioOnBtn").setAttribute("aria-pressed","true");
+    el("audioOffBtn").classList.remove("active"); el("audioOffBtn").setAttribute("aria-pressed","false");
+    el("muteBtnGame").textContent = "🔊";
+  });
+  el("audioOffBtn").addEventListener("click", ()=>{
+    state.audioOn = false;
+    el("audioOffBtn").classList.add("active"); el("audioOffBtn").setAttribute("aria-pressed","true");
+    el("audioOnBtn").classList.remove("active"); el("audioOnBtn").setAttribute("aria-pressed","false");
+    el("muteBtnGame").textContent = "🔇";
+  });
+  el("muteBtnGame").addEventListener("click", ()=>{
+    state.audioOn = !state.audioOn;
+    el("muteBtnGame").textContent = state.audioOn ? "🔊" : "🔇";
+    if(state.audioOn){ el("audioOnBtn").click(); } else { el("audioOffBtn").click(); }
+  });
+
+  el("optionsToggleBtn").addEventListener("click", ()=>{
+    const open = el("optionsPanel").classList.toggle("open");
+    el("optionsToggleBtn").classList.toggle("open", open);
+    el("optionsToggleBtn").setAttribute("aria-expanded", open ? "true":"false");
+  });
+
+  el("playBtn").addEventListener("click", startGame);
+  el("homeBtnGame").addEventListener("click", ()=>showScreen("homeScreen"));
+
+  el("feedbackHomeBtn").addEventListener("click", ()=>{
+    el("feedbackModal").classList.remove("open");
+    showScreen("homeScreen");
+  });
+  el("feedbackAgainBtn").addEventListener("click", ()=>{
+    el("feedbackModal").classList.remove("open");
+    startGame();
+  });
+
+  el("contactLinkInfo").addEventListener("click", openContactModal);
+  el("contactLinkFooter").addEventListener("click", openContactModal);
+  el("contactCloseBtn").addEventListener("click", closeContactModal);
+  el("contactCancelBtn").addEventListener("click", closeContactModal);
+  el("contactForm").addEventListener("submit", handleContactSubmit);
+  el("contactModal").addEventListener("click", (e)=>{ if(e.target.id === "contactModal") closeContactModal(); });
+
+  el("copyLinkBtn").addEventListener("click", async ()=>{
+    const val = el("shareLinkInput").value;
+    try{
+      await navigator.clipboard.writeText(val);
+      el("copyHint").textContent = "คัดลอกลิงก์แล้ว! ส่งไปให้เพื่อนได้เลย 🎈";
+    }catch(e){
+      el("shareLinkInput").select();
+      el("copyHint").textContent = "เลือกข้อความไว้แล้ว กด Ctrl+C เพื่อคัดลอก";
+    }
+  });
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function init(){
+  wireEvents();
+  applyLinkParams();
+  updateHighScoreDisplay();
+  refreshShareLink();
+  initEmailJS();
+}
+document.addEventListener("DOMContentLoaded", init);
+
+})();
+</script>
+</body>
+</html>
